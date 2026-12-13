@@ -1,0 +1,97 @@
+:root {
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  line-height: 1.5;
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+section {
+  margin-block: 1.5rem;
+}
+
+form {
+  display: grid;
+  gap: 0.5rem;
+  margin-block: 0.75rem;
+}
+
+input,
+textarea {
+  font: inherit;
+  padding: 0.5rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+button {
+  font: inherit;
+  min-height: 2.5rem;
+  padding: 0.5rem 1rem;
+  justify-self: start;
+}
+
+button:disabled {
+  opacity: 0.6;
+}
+
+.dropzone {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 2px dashed currentColor;
+  border-radius: 0.5rem;
+}
+
+.badge {
+  font-size: 0.875rem;
+}
+
+.badge.low,
+.allergy-note {
+  font-weight: 600;
+}
+
+.recipe-card {
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+  padding: 1rem;
+  margin-block: 0.75rem;
+}
+
+:focus-visible {
+  outline: 3px solid Highlight;
+  outline-offset: 2px;
+}
+
+/* Narrow screens: stack review rows and keep touch targets large. */
+@media (max-width: 40rem) {
+  main {
+    padding-inline: 0.75rem;
+  }
+
+  button {
+    min-height: 2.75rem;
+    width: 100%;
+    justify-self: stretch;
+  }
+
+  .recipe-card {
+    padding: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}
