@@ -18,22 +18,64 @@ Multimodal AI personal chef. Give ingredients as text or a fridge/pantry photo, 
 - Streamed chat (Server-Sent Events) with search status, then recipe cards.
 - Prometheus `/metrics`, JSON logs, optional LangSmith tracing, rate limits, security headers.
 
-## Prerequisites
+## Setup
 
-- Python 3.14 (managed by `uv`; the repo pins `.python-version`)
-- [uv](https://docs.astral.sh/uv/) 0.13+
-- Node.js 22 LTS and npm
-- Docker with Compose v2 (only for the full stack)
-- An OpenAI API key and a Tavily API key
+### 1. Install the tools
+
+| Tool | Version | Used for | Check |
+|---|---|---|---|
+| [uv](https://docs.astral.sh/uv/getting-started/installation/) | 0.13+ | Python version and backend dependencies | `uv --version` |
+| Python 3.14 | 3.14.x | Backend runtime (uv installs it for you) | `uv python install 3.14` |
+| Node.js | 22 LTS | Frontend build, tests and dev server | `node --version` |
+| npm | ships with Node | Frontend dependencies | `npm --version` |
+| GNU make | any | Runs the `Makefile` targets | `make --version` |
+| Docker with Compose v2 | any | Full stack only (Postgres + nginx) | `docker compose version` |
+
+Install uv:
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+Install Python 3.14 through uv. You do not need a system Python:
+
+```bash
+uv python install 3.14
+```
+
+**Node and `make`:** `make` runs its recipes with `/bin/sh` and inherits the `PATH` of the terminal you start it from. If `npm --version` works in that terminal but `make setup` fails with `npm: not found`, the Node install is not on that `PATH`. Put Node's `bin` directory on `PATH` in your shell profile, or link `node`, `npm` and `npx` into a directory that is already on `PATH` (for example `~/.local/bin`). Then open a new terminal.
+
+### 2. Get the code and configure keys
+
+```bash
+git clone <your-repo-url> ingredia && cd ingredia
+cp .env.example .env
+```
+
+Edit `.env` and set:
+
+- `OPENAI_API_KEY` and `TAVILY_API_KEY` (required for parse, detect and chat)
+- `POSTGRES_PASSWORD` (only for the Docker stack)
+
+`.env` is git-ignored. Keep real keys there, not in the example file.
+
+### 3. Install dependencies
+
+```bash
+make setup
+```
+
+This runs two steps:
+
+- `uv sync` in `backend/`: creates `backend/.venv` with Python 3.14 and the exact versions in `backend/uv.lock`.
+- `npm ci` in `frontend/`: installs the versions in `frontend/package-lock.json` into `frontend/node_modules`.
 
 ## Quickstart (local, SQLite)
 
 ```bash
-git clone <your-repo-url> ingredia && cd ingredia
-cp .env.example .env                 # then set OPENAI_API_KEY and TAVILY_API_KEY
-make setup                           # uv sync + npm ci
-make migrate                         # creates ./backend/ingredia.db
-make dev                             # API on http://localhost:8000
+make setup                           # once, see above
+make migrate                         # creates backend/ingredia.db and its tables
+make dev                             # API on http://localhost:8000 (keep this terminal open)
 ```
 
 In a second terminal:
@@ -41,6 +83,18 @@ In a second terminal:
 ```bash
 cd frontend && npm run dev           # UI on http://localhost:5173 (proxies /api to :8000)
 ```
+
+Check the API: `curl localhost:8000/healthz` returns `{"status":"ok"}`.
+
+## Troubleshooting setup
+
+| Symptom | Fix |
+|---|---|
+| `npm: not found` from `make setup` | See the Node note above, then open a new terminal |
+| `uv: command not found` | Install uv, then open a new terminal so it is on `PATH` |
+| `Address already in use` on port 8000 | Another API process is running. Stop it, or find it with `ss -ltnp \| grep :8000` |
+| `no such table: chef_sessions` | Run `make migrate` before `make dev` |
+| Parse, detect or chat returns 503 | `OPENAI_API_KEY` or `TAVILY_API_KEY` is missing or empty in `.env`. Restart `make dev` after editing `.env` |
 
 ## Quickstart (Docker, Postgres)
 
