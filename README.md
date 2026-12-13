@@ -2,8 +2,6 @@
 
 Multimodal AI personal chef. Give ingredients as text or a fridge/pantry photo, correct what the AI detected, then get recipes with cooking steps and source links.
 
-Built from the LangChain Academy Module 1 "Personal Chef" example. The course notebooks were replaced by a typed FastAPI backend, a React frontend, and tests.
-
 - Architecture: [docs/architecture.md](docs/architecture.md)
 - Decisions (ADRs): [docs/decisions.md](docs/decisions.md)
 - Evaluation results and limits: [docs/evals.md](docs/evals.md)
@@ -49,7 +47,7 @@ cd frontend && npm run dev           # UI on http://localhost:5173 (proxies /api
 ```bash
 cp .env.example .env                 # set OPENAI_API_KEY, TAVILY_API_KEY, POSTGRES_PASSWORD
 make up                              # db + migrations + API + nginx-served UI
-open http://localhost:8080
+# then browse to http://localhost:8080
 make down                            # stop and delete the database volume
 ```
 
@@ -72,7 +70,7 @@ The backend reads settings from environment variables, or from a `.env` file in 
 | `POSTGRES_PASSWORD` | Docker only | — | Password for the `db` service |
 | `LANGSMITH_TRACING` | no | off | Set `true` with `LANGSMITH_API_KEY` to trace agent runs |
 
-Missing required keys stop startup with a validation error that names the missing field.
+The API starts without keys. Model endpoints (parse, detect, chat) then return 503 until the required keys are set, and the server log records the exception type.
 
 Model names are settings, not code. `make eval` compares models on the labelled cases in `backend/evals/cases.json`; see [docs/evals.md](docs/evals.md).
 
@@ -85,7 +83,7 @@ Base path `/api/v1`. Errors use one shape: `{"error": {"code", "message", "detai
 curl -s -X POST localhost:8000/api/v1/sessions
 # → {"id": "<session_id>", ...}
 
-# 2a. detect from text
+# 2a. parse text
 curl -s -X POST localhost:8000/api/v1/sessions/<session_id>/ingredients/parse \
   -H 'Content-Type: application/json' -d '{"text": "chicken thighs, rice, half an onion"}'
 
@@ -117,11 +115,3 @@ make eval        # live model evaluation (needs keys; costs API calls)
 ```
 
 Backend tests use fake chat models and a temporary SQLite database. No test calls OpenAI or Tavily. The Postgres checkpointer test runs only when `TEST_POSTGRES_URL` is set. Live model behaviour is covered only by `make eval`, not by the unit tests.
-
-## Commit convention
-
-[Conventional Commits](https://www.conventionalcommits.org/): `type(scope): summary`, e.g. `feat(vision): validate uploaded images`.
-
-## Credits
-
-Recipe-agent design from LangChain Academy, Module 1 "Personal Chef".

@@ -13,7 +13,7 @@
 
 | Symptom | Likely cause | Action |
 |---|---|---|
-| Startup fails naming a field | Required env var missing | Set it in `.env` |
+| Parse, detect or chat returns 503 | Required env var missing (the API itself still starts) | Set `OPENAI_API_KEY` and `TAVILY_API_KEY` in `.env`, then restart |
 | `503 Model services are not configured` | Settings failed to load (missing or invalid key) | Check `.env`; the log line `model services could not be built` gives the exception type |
 | `502` on parse or detect | Model call failed or timed out | Check OpenAI status and key; retry |
 | `429` | Per-IP limit reached (parse 30, detect 10, chat 20 per minute) | Wait a minute; tune in `app.py` if needed |
