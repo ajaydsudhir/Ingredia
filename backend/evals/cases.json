@@ -1,0 +1,12 @@
+{
+  "text_cases": [
+    {"input": "chicken, rice, half an onion", "expected": ["chicken", "rice", "onion"]},
+    {"input": "2 eggs, milk and butter", "expected": ["egg", "milk", "butter"]},
+    {"input": "tomatoes; garlic; olive oil", "expected": ["tomato", "garlic", "olive oil"]},
+    {"input": "a bag of spinach and some feta", "expected": ["spinach", "feta"]},
+    {"input": "leftover pasta and parmesan", "expected": ["pasta", "parmesan"]},
+    {"input": "rice noodles, soy sauce, spring onions", "expected": ["rice noodle", "soy sauce", "spring onion"]},
+    {"input": "bananas and oats", "expected": ["banana", "oat"]},
+    {"input": "ground beef, kidney beans, canned tomatoes", "expected": ["ground beef", "kidney bean", "canned tomato"]}
+  ]
+}
