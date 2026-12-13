@@ -50,9 +50,11 @@ def build_web_search_tool(search: SearchFn) -> BaseTool:
     return web_search
 
 
-def tavily_search_fn() -> SearchFn:
-    """Real search backed by Tavily. Reads TAVILY_API_KEY from the environment on first call."""
-    client = TavilySearch(max_results=MAX_RESULTS, topic="general", search_depth="basic")
+def tavily_search_fn(api_key: str) -> SearchFn:
+    """Real search backed by Tavily. The key is passed in, since the client ignores Settings."""
+    client = TavilySearch(
+        max_results=MAX_RESULTS, topic="general", search_depth="basic", tavily_api_key=api_key
+    )
 
     def search(query: str) -> dict[str, Any]:
         result = client.invoke({"query": query})

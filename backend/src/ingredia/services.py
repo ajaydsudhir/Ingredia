@@ -30,7 +30,7 @@ def build_services(settings: Settings) -> Services:
         detector=build_detector(ChatOpenAI(model=settings.vision_model, api_key=api_key)),
         chef_agent=build_chef_agent(
             chef_model,
-            tavily_search_fn(),
+            tavily_search_fn(settings.tavily_api_key.get_secret_value()),
             checkpointer=make_checkpointer(settings.database_url),
         ),
         max_upload_bytes=settings.max_upload_bytes,

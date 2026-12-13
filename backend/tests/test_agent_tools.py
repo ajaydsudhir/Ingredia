@@ -65,11 +65,19 @@ def test_tavily_adapter_passes_through_dict_and_rejects_other_payloads(
 
     from ingredia.agent.tools import tavily_search_fn
 
-    monkeypatch.setenv("TAVILY_API_KEY", "tvly-test")
     payload: dict[str, Any] = _raw(1)
     monkeypatch.setattr(TavilySearch, "invoke", lambda self, _input: payload)
-    assert tavily_search_fn()("query")["results"][0]["url"] == "https://example.com/0"
+    assert tavily_search_fn("tvly-test")("query")["results"][0]["url"] == "https://example.com/0"
 
     monkeypatch.setattr(TavilySearch, "invoke", lambda self, _input: "not a dict")
     with pytest.raises(TypeError):
-        tavily_search_fn()("query")
+        tavily_search_fn("tvly-test")("query")
+
+
+def test_tavily_client_builds_without_env_var(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Regression: the Tavily client used to read TAVILY_API_KEY from the process environment,
+    # so a key that only lives in .env made the service fail to build.
+    from ingredia.agent.tools import tavily_search_fn
+
+    monkeypatch.delenv("TAVILY_API_KEY", raising=False)
+    assert callable(tavily_search_fn("tvly-from-settings"))
