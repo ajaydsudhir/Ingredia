@@ -1,6 +1,6 @@
 # Ingredia
 
-Multimodal AI personal chef. Give ingredients as text or a fridge/pantry photo, correct what the AI detected, then get recipes with cooking steps and source links.
+Multimodal AI personal chef. Give ingredients as text or a fridge/pantry photo, correct what the AI detected, get recipe suggestions, then pick one to see its ingredient measures and steps with source links.
 
 - Architecture: [docs/architecture.md](docs/architecture.md)
 - Decisions (ADRs): [docs/decisions.md](docs/decisions.md)
@@ -11,8 +11,10 @@ Multimodal AI personal chef. Give ingredients as text or a fridge/pantry photo, 
 ## Features
 
 - Ingredients from free text or an uploaded photo (JPEG, PNG, WebP up to 5 MB).
-- Review step: edit, remove, or add ingredients and set dietary notes and allergies before any recipe search.
-- Recipe agent (LangChain + Tavily web search) returns up to 5 recipes with the ingredients they use, what is missing, steps, and source links.
+- Review step: edit, remove, or add ingredients and set dietary notes and allergies before any recipe search. No amounts are asked for here.
+- Recipe suggestions start automatically: up to 5 recipes with the ingredients they use, what is missing, and source links.
+- Choosing a recipe fetches its full ingredient list with measures and steps. You are asked for an amount only for ingredients you have and gave no amount for, by typing it or from a photo.
+- Recipe agent (LangChain + Tavily web search) returns only URLs that the search returned.
 - Citations are checked: a recipe may only cite URLs that the search returned. Recipes without a valid source are marked `unsourced`.
 - Allergy filter removes recipes that mention a listed allergen, with a note on the result.
 - Streamed chat (Server-Sent Events) with search status, then recipe cards.

@@ -35,6 +35,13 @@ Every recipe source URL must appear in the search results returned during that r
 
 Search results can contain prompt injection. Mitigations: fence tool output in the prompt, truncate it, give the agent no write tools.
 
+## 0005 — Suggest first, measures on demand
+
+Suggestions need only ingredient names, so the app asks for no amounts up front. Choosing a recipe runs a second chat turn for its full ingredient list with measures and steps. The app asks for the user's amount only for recipe ingredients the user has and gave no amount for.
+
+- Reason: most users cannot give counts, and a suggestion does not need them. Measures are only useful for the recipe the user picked.
+- Tradeoff: choosing a recipe costs one more search turn. Amount matching is by name (case, spacing, plurals), so a differently named item is not matched. The app does not compute shortfalls; it shows the recipe measure and the user's amount side by side.
+
 ## Out of scope (for now)
 
 Accounts and authentication (sessions are anonymous UUIDs), audio input, vector databases, microservices. Authentication is the first item for a multi-user version.

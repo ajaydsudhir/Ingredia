@@ -19,14 +19,14 @@ flowchart LR
 1. `POST /api/v1/sessions` creates a session. The session id is also the agent `thread_id`.
 2. `POST …/ingredients/parse` or `…/detect` returns candidate ingredients with confidence and source. Nothing is saved yet.
 3. The user corrects the list in the UI. `PUT …/ingredients` saves the confirmed list, dietary notes, and allergies.
-4. `POST …/chat` streams the agent run over SSE. It searches the web (at most 3 searches), then returns validated `RecipeSuggestions`.
+4. `POST …/chat` streams the agent run over SSE. It searches the web (at most 3 searches), then returns validated `RecipeSuggestions`. The UI calls it first for suggestions, then again for one chosen recipe, which fills `ingredients` with measures and `steps`.
 
 Only step 4 uses a tool loop. Steps 2 and 3 are single structured-output calls, so they are cheap and testable without an agent loop. The human confirmation is a deterministic step, not an agent decision.
 
 ## Chat guarantees
 
 - **Citations:** a recipe's source URLs must appear in that run's search results. Other URLs are dropped. A recipe with no valid source is marked `unsourced`.
-- **Allergies:** recipes that name an allergen in title, uses, or missing items are removed. Results carry an allergy note.
+- **Allergies:** recipes that name an allergen in title, uses, missing items, or full ingredient list are removed. Results carry an allergy note.
 - **Untrusted web text:** search snippets are truncated and labelled as data in the prompt. The agent has no write tools.
 - **Bounds:** 3 searches per turn, 5 results per search, 400 characters per snippet, 25 graph steps, 2 model retries.
 - **Persistence:** conversation state is stored by the LangGraph checkpointer, so a follow-up question in the same session keeps context after a restart.
