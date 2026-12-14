@@ -50,6 +50,20 @@ def build_web_search_tool(search: SearchFn) -> BaseTool:
     return web_search
 
 
+def search_payload(result: Any) -> dict[str, Any]:
+    """Turn a Tavily tool result into a dict with a `results` list.
+
+    With handle_tool_error on, Tavily returns its ToolException text as a plain string,
+    for example "No search results found" after a site: filter. That is an empty search,
+    not a failure, so the model gets no results and can try another query.
+    """
+    if isinstance(result, str):
+        return {"results": []}
+    if not isinstance(result, dict):
+        raise TypeError("Tavily returned an unexpected payload")
+    return result
+
+
 def tavily_search_fn(api_key: str) -> SearchFn:
     """Real search backed by Tavily. The key is passed in, since the client ignores Settings."""
     client = TavilySearch(
@@ -57,9 +71,6 @@ def tavily_search_fn(api_key: str) -> SearchFn:
     )
 
     def search(query: str) -> dict[str, Any]:
-        result = client.invoke({"query": query})
-        if not isinstance(result, dict):
-            raise TypeError("Tavily returned an unexpected payload")
-        return result
+        return search_payload(client.invoke({"query": query}))
 
     return search

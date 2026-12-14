@@ -8,6 +8,7 @@ from ingredia.agent.tools import (
     MAX_SNIPPET_CHARS,
     build_web_search_tool,
     normalize_results,
+    search_payload,
 )
 
 
@@ -58,7 +59,7 @@ def test_tool_returns_normalized_results_for_query() -> None:
     assert set(output[0]) == {"title", "url", "snippet"}
 
 
-def test_tavily_adapter_passes_through_dict_and_rejects_other_payloads(
+def test_tavily_adapter_passes_through_dict_and_treats_error_text_as_empty(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     from langchain_tavily import TavilySearch
@@ -69,7 +70,11 @@ def test_tavily_adapter_passes_through_dict_and_rejects_other_payloads(
     monkeypatch.setattr(TavilySearch, "invoke", lambda self, _input: payload)
     assert tavily_search_fn("tvly-test")("query")["results"][0]["url"] == "https://example.com/0"
 
-    monkeypatch.setattr(TavilySearch, "invoke", lambda self, _input: "not a dict")
+    # Tavily returns its no-results text as a string. That must not abort the agent run.
+    monkeypatch.setattr(TavilySearch, "invoke", lambda self, _input: "No search results found")
+    assert tavily_search_fn("tvly-test")("query") == {"results": []}
+
+    monkeypatch.setattr(TavilySearch, "invoke", lambda self, _input: ["not", "a", "dict"])
     with pytest.raises(TypeError):
         tavily_search_fn("tvly-test")("query")
 
@@ -81,3 +86,18 @@ def test_tavily_client_builds_without_env_var(monkeypatch: pytest.MonkeyPatch) -
 
     monkeypatch.delenv("TAVILY_API_KEY", raising=False)
     assert callable(tavily_search_fn("tvly-from-settings"))
+
+
+def test_tavily_no_results_text_is_an_empty_search() -> None:
+    payload = "No search results found for 'site:x.com recipe'. Suggestions: try again."
+    assert search_payload(payload) == {"results": []}
+
+
+def test_tavily_dict_payload_passes_through() -> None:
+    payload = {"results": [{"title": "t", "url": "https://a.example", "content": "c"}]}
+    assert search_payload(payload) == payload
+
+
+def test_unexpected_tavily_payload_type_still_fails() -> None:
+    with pytest.raises(TypeError):
+        search_payload(["not", "a", "dict"])
