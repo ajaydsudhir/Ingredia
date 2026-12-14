@@ -48,7 +48,23 @@ export default function App() {
         </section>
       )}
 
-      {sessionId && confirmed && <ChatPanel sessionId={sessionId} />}
+      {sessionId && confirmed && (
+        <ChatPanel
+          sessionId={sessionId}
+          items={confirmed.items.items}
+          onSaveAmounts={async (items) => {
+            setConfirmed(
+              await confirmIngredients(
+                sessionId,
+                items.map((item) => ({ name: item.name, quantity: item.quantity })),
+                confirmed.dietary_notes,
+                confirmed.allergies,
+              ),
+            )
+          }}
+          onDetectImage={(file) => detectImage(sessionId, file)}
+        />
+      )}
     </main>
   )
 }

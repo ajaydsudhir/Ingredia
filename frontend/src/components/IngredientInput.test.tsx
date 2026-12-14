@@ -17,6 +17,22 @@ function setup() {
 }
 
 describe('IngredientInput', () => {
+  it('shows one input at a time: the text box or the photo, never both', () => {
+    setup()
+    expect(screen.getByLabelText('Type ingredients')).toBeInTheDocument()
+    expect(document.querySelector('input[type="file"]')).toBeNull()
+
+    fireEvent.click(screen.getByLabelText('Photo'))
+
+    expect(screen.queryByLabelText('Type ingredients')).not.toBeInTheDocument()
+    expect(document.querySelector('input[type="file"]')).not.toBeNull()
+  })
+
+  it('does not ask for quantities', () => {
+    setup()
+    expect(screen.queryByLabelText(/quantity/i)).not.toBeInTheDocument()
+  })
+
   it('sends typed text and reports the parsed items', async () => {
     const user = userEvent.setup()
     const { onParseText, onDetected } = setup()
@@ -33,6 +49,7 @@ describe('IngredientInput', () => {
     const big = new File(['x'], 'fridge.png', { type: 'image/png' })
     Object.defineProperty(big, 'size', { value: MAX_IMAGE_BYTES + 1 })
 
+    fireEvent.click(screen.getByLabelText('Photo'))
     fireEvent.change(document.querySelector('input[type="file"]') as HTMLInputElement, {
       target: { files: [big] },
     })
@@ -45,6 +62,7 @@ describe('IngredientInput', () => {
   it('rejects a non-image file type', async () => {
     setup()
     const pdf = new File(['%PDF'], 'list.pdf', { type: 'application/pdf' })
+    fireEvent.click(screen.getByLabelText('Photo'))
     fireEvent.change(document.querySelector('input[type="file"]') as HTMLInputElement, {
       target: { files: [pdf] },
     })

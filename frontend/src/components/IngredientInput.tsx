@@ -8,11 +8,20 @@ export interface IngredientInputProps {
   onDetected: (detected: DetectedIngredients) => void
 }
 
+type InputMode = 'text' | 'image'
+
 export function IngredientInput({ onParseText, onDetectImage, onDetected }: IngredientInputProps) {
+  // One input at a time: the user types a list or sends a photo, never both.
+  const [mode, setMode] = useState<InputMode>('text')
   const [text, setText] = useState('')
   const [file, setFile] = useState<File | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+
+  function chooseMode(next: InputMode) {
+    setMode(next)
+    setError(null)
+  }
 
   function chooseFile(candidate: File | undefined) {
     if (!candidate) return
@@ -52,39 +61,67 @@ export function IngredientInput({ onParseText, onDetectImage, onDetected }: Ingr
     <section aria-labelledby="input-heading">
       <h2 id="input-heading">What do you have?</h2>
 
-      <form onSubmit={submitText}>
-        <label htmlFor="ingredient-text">Type ingredients</label>
-        <textarea
-          id="ingredient-text"
-          rows={3}
-          maxLength={2000}
-          placeholder="chicken, rice, half an onion"
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-        />
-        <button type="submit" disabled={busy || !text.trim()}>
-          Read ingredients
-        </button>
-      </form>
-
-      <form onSubmit={submitImage}>
-        <label
-          className="dropzone"
-          onDragOver={(event) => event.preventDefault()}
-          onDrop={drop}
-        >
-          <span>Or photo of your fridge or pantry (JPEG, PNG or WEBP, up to 5 MB)</span>
+      <fieldset>
+        <legend>Add ingredients by</legend>
+        <label>
           <input
-            type="file"
-            accept={ACCEPTED_TYPES.join(',')}
-            onChange={(event) => chooseFile(event.target.files?.[0])}
+            type="radio"
+            name="input-mode"
+            value="text"
+            checked={mode === 'text'}
+            onChange={() => chooseMode('text')}
           />
+          Typing
         </label>
-        {file && <p>Selected: {file.name}</p>}
-        <button type="submit" disabled={busy || !file}>
-          Detect from photo
-        </button>
-      </form>
+        <label>
+          <input
+            type="radio"
+            name="input-mode"
+            value="image"
+            checked={mode === 'image'}
+            onChange={() => chooseMode('image')}
+          />
+          Photo
+        </label>
+      </fieldset>
+
+      {mode === 'text' && (
+        <form onSubmit={submitText}>
+          <label htmlFor="ingredient-text">Type ingredients</label>
+          <textarea
+            id="ingredient-text"
+            rows={3}
+            maxLength={2000}
+            placeholder="chicken, rice, half an onion"
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+          />
+          <button type="submit" disabled={busy || !text.trim()}>
+            Read ingredients
+          </button>
+        </form>
+      )}
+
+      {mode === 'image' && (
+        <form onSubmit={submitImage}>
+          <label
+            className="dropzone"
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={drop}
+          >
+            <span>Photo of your fridge or pantry (JPEG, PNG or WEBP, up to 5 MB)</span>
+            <input
+              type="file"
+              accept={ACCEPTED_TYPES.join(',')}
+              onChange={(event) => chooseFile(event.target.files?.[0])}
+            />
+          </label>
+          {file && <p>Selected: {file.name}</p>}
+          <button type="submit" disabled={busy || !file}>
+            Detect from photo
+          </button>
+        </form>
+      )}
 
       {busy && <output>Reading your ingredients…</output>}
       {error && <p role="alert">{error}</p>}

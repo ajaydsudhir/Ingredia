@@ -29,12 +29,18 @@ export interface RecipeSource {
   url: string
 }
 
+export interface RecipeIngredient {
+  name: string
+  measure: string
+}
+
 export interface Recipe {
   title: string
   why_recommended: string
   uses: string[]
   missing: string[]
   sources: RecipeSource[]
+  ingredients: RecipeIngredient[]
   steps: string[]
   unsourced: boolean
 }

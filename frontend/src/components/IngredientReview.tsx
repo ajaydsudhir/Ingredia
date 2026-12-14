@@ -84,13 +84,6 @@ export function IngredientReview({ items, onConfirm }: IngredientReviewProps) {
                   onChange={(event) => updateRow(row.key, { name: event.target.value })}
                 />
               </label>
-              <label>
-                Quantity
-                <input
-                  value={row.quantity}
-                  onChange={(event) => updateRow(row.key, { quantity: event.target.value })}
-                />
-              </label>
               {row.confidence !== null && (
                 <span className={row.confidence < LOW_CONFIDENCE ? 'badge low' : 'badge'}>
                   {row.confidence < LOW_CONFIDENCE
