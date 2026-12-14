@@ -107,3 +107,14 @@ def test_prompt_states_citation_and_untrusted_content_rules() -> None:
 def test_chef_messages_state_allergies_as_hard_constraint() -> None:
     message = chef_messages(["rice"], None, allergies=["peanut"])[0]["content"]
     assert "Allergies, never include: peanut" in message
+
+
+def test_prompt_separates_suggestions_from_full_recipe() -> None:
+    assert "Leave ingredients and steps empty for suggestions" in CHEF_SYSTEM_PROMPT
+    assert "Never invent a measure" in CHEF_SYSTEM_PROMPT
+    assert "Do not ask the user for amounts" in CHEF_SYSTEM_PROMPT
+
+
+def test_chef_messages_pass_known_amounts_as_given() -> None:
+    message = chef_messages(["rice (2 cups)", "onion"], None)[0]["content"]
+    assert "rice (2 cups), onion" in message

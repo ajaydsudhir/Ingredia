@@ -11,6 +11,15 @@ class RecipeSource(BaseModel):
     url: str
 
 
+class RecipeIngredient(BaseModel):
+    name: str = Field(min_length=1, max_length=100, description="Ingredient name.")
+    measure: str = Field(
+        default="",
+        max_length=100,
+        description="Amount as the source gives it, e.g. '2 cups'. Empty if the source gives none.",
+    )
+
+
 class Recipe(BaseModel):
     title: str = Field(min_length=1, max_length=200, description="Recipe name.")
     why_recommended: str = Field(
@@ -24,8 +33,13 @@ class Recipe(BaseModel):
         default_factory=list,
         description="Pages this recipe came from. Use only URLs returned by web_search.",
     )
+    ingredients: list[RecipeIngredient] = Field(
+        default_factory=list,
+        description="Every ingredient with its measure. Only for a recipe the user chose.",
+    )
     steps: list[str] = Field(
-        default_factory=list, description="Numbered cooking steps. Empty unless requested."
+        default_factory=list,
+        description="Numbered cooking steps. Only for a recipe the user chose.",
     )
     unsourced: bool = Field(
         default=False, description="Set by the server when no source URL could be verified."
@@ -74,7 +88,8 @@ def apply_citation_policy(
 
 
 def _mentions(recipe: Recipe, terms: list[str]) -> bool:
-    haystack = " ".join([recipe.title, *recipe.uses, *recipe.missing]).lower()
+    names = [ingredient.name for ingredient in recipe.ingredients]
+    haystack = " ".join([recipe.title, *recipe.uses, *recipe.missing, *names]).lower()
     return any(term in haystack for term in terms)
 
 

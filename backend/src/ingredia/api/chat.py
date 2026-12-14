@@ -127,7 +127,11 @@ def chat(
     if chef_session is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Session not found")
     # Read ORM attributes now, while the database session is still open.
-    names = [row.name for row in chef_session.ingredients]
+    # Amounts are optional. Pass the ones the user gave, so the chef can use them.
+    names = [
+        f"{row.name} ({row.quantity})" if row.quantity else row.name
+        for row in chef_session.ingredients
+    ]
     allergies = list(chef_session.allergies or [])
     if not names:
         raise HTTPException(

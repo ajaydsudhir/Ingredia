@@ -4,6 +4,7 @@ from langchain_core.messages import ToolMessage
 
 from ingredia.agent.recipes import (
     Recipe,
+    RecipeIngredient,
     RecipeSource,
     RecipeSuggestions,
     apply_allergen_policy,
@@ -75,3 +76,42 @@ def test_recipes_ranked_by_fewest_missing_ingredients() -> None:
     result = apply_allergen_policy(suggestions, [])
     assert [r.title for r in result.recipes] == ["None missing", "One missing", "Two missing"]
     assert result.allergy_note is None
+
+
+def test_allergen_in_full_recipe_measurements_removes_recipe() -> None:
+    peanut_satay = Recipe(
+        title="Satay",
+        why_recommended="x",
+        uses=["chicken"],
+        ingredients=[RecipeIngredient(name="peanut butter", measure="3 tbsp")],
+    )
+    result = apply_allergen_policy(RecipeSuggestions(recipes=[peanut_satay]), ["peanut"])
+    assert result.recipes == []
+
+
+def test_full_recipe_keeps_measures_and_steps_through_citation_policy() -> None:
+    recipe = Recipe(
+        title="Soup",
+        why_recommended="x",
+        uses=["rice"],
+        sources=[RecipeSource(title="x", url="https://a.example")],
+        ingredients=[
+            RecipeIngredient(name="rice", measure="1 cup"),
+            RecipeIngredient(name="salt", measure=""),
+        ],
+        steps=["Boil the rice."],
+    )
+    result = apply_citation_policy(
+        RecipeSuggestions(recipes=[recipe]), {"https://a.example": "Real"}
+    ).recipes[0]
+    assert result.ingredients == [
+        RecipeIngredient(name="rice", measure="1 cup"),
+        RecipeIngredient(name="salt", measure=""),
+    ]
+    assert result.steps == ["Boil the rice."]
+
+
+def test_suggestion_defaults_leave_measures_and_steps_empty() -> None:
+    recipe = _named("Soup", ["rice"])
+    assert recipe.ingredients == []
+    assert recipe.steps == []
